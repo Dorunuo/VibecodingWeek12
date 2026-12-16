@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>期末目标分计算器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f1;color:#17372e;font:1rem/1.6 system-ui}main{max-width:36rem;margin:8vh auto;padding:1.5rem}form{background:white;border:1px solid #c8dcd1;border-radius:1rem;padding:1.25rem}label,input{display:block}input,button{font:inherit;padding:.55rem;border-radius:.4rem}input{width:100%;margin:.25rem 0 1rem;border:1px solid #80988c}button{background:#205946;color:white;border:0}output{display:block;margin-top:1rem;font-weight:bold}
+</style>
+<main>
+<h1>期末目标分计算器</h1>
+<p>按期中 30%、作业 30%、期末 40% 计算。所有分数均按百分制输入。</p>
+<form id="calculator">
+<label>期中成绩<input name="midterm" type="number" min="0" max="100" step="0.01" required></label>
+<label>作业平均分<input name="homework" type="number" min="0" max="100" step="0.01" required></label>
+<label>目标总评<input name="target" type="number" min="0" max="100" step="0.01" required></label>
+<button>计算所需期末分</button>
+<output id="result" aria-live="polite"></output>
+</form>
+</main>
+<script>
+const form = document.querySelector('#calculator');
+const result = document.querySelector('#result');
+
+function requiredFinal(midterm, homework, target) {
+  // Work in hundredths of a point so decimal inputs round consistently.
+  const units = score => Math.round(score * 100);
+  const numerator = 10 * units(target) - 3 * units(midterm) - 3 * units(homework);
+  if (numerator <= 0) return '已达到目标，即使期末为 0 分。';
+  if (numerator > 40000) return '即使期末考 100 分，也无法达到该目标。';
+  return '期末至少需要 ' + (Math.ceil(numerator / 4) / 100).toFixed(2) + ' 分。';
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const { midterm, homework, target } = form.elements;
+  result.textContent = requiredFinal(midterm.valueAsNumber, homework.valueAsNumber, target.valueAsNumber);
+});
+</script>
+</html>
